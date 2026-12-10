@@ -11,7 +11,7 @@ import (
 )
 
 func TestShowRedactsTheToken(t *testing.T) {
-	for _, token := range []string{"abc", "abcd-dummy-token-wxyz"} {
+	for _, token := range []string{"QJXK", "QJXK-dummy-token-ZVWQ"} {
 		for _, format := range []string{"table", "json", "plain"} {
 			t.Run(token+" "+format, func(t *testing.T) {
 				t.Setenv("HUBSPOT_ACCESS_TOKEN", token)
@@ -20,10 +20,14 @@ func TestShowRedactsTheToken(t *testing.T) {
 				cmd.SetArgs(nil)
 				require.NoError(t, cmd.Execute())
 				assert.Contains(t, stdout.String(), "<redacted>")
-				for _, part := range []string{"abc", "wxyz"} {
+				for _, part := range []string{"QJXK", "ZVWQ"} {
 					assert.NotContains(t, stdout.String()+stderr.String(), part)
 				}
 			})
 		}
 	}
+}
+
+func TestMaskTokenShowsNothingForNoToken(t *testing.T) {
+	assert.Empty(t, maskToken(""))
 }

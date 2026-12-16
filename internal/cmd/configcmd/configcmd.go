@@ -31,7 +31,7 @@ func newShowCmd(opts *root.Options) *cobra.Command {
 	return &cobra.Command{
 		Use:   "show",
 		Short: "Show current configuration",
-		Long:  "Display the current configuration values (token is masked).",
+		Long:  "Display the current configuration values (token is redacted).",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			v := opts.View()
 
@@ -64,10 +64,7 @@ func maskToken(token string) string {
 	if token == "" {
 		return ""
 	}
-	if len(token) <= 8 {
-		return "********"
-	}
-	return token[:4] + "********" + token[len(token)-4:]
+	return "<redacted>"
 }
 
 func newClearCmd(opts *root.Options) *cobra.Command {

@@ -1,48 +1,33 @@
 package configcmd
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/open-cli-collective/hubspot-cli/internal/cmd/root"
 )
 
-func TestMaskToken(t *testing.T) {
-	tests := []struct {
-		name     string
-		token    string
-		expected string
-	}{
-		{
-			name:     "empty token",
-			token:    "",
-			expected: "",
-		},
-		{
-			name:     "short token",
-			token:    "abc",
-			expected: "********",
-		},
-		{
-			name:     "exactly 8 chars",
-			token:    "12345678",
-			expected: "********",
-		},
-		{
-			name:     "9 chars",
-			token:    "123456789",
-			expected: "1234********6789",
-		},
-		{
-			name:     "long token",
-			token:    "abcd1234567890efghijklmnopqrstuv",
-			expected: "abcd********stuv",
-		},
+func TestShowRedactsTheToken(t *testing.T) {
+	for _, token := range []string{"QJXK", "QJXK-dummy-token-ZVWQ"} {
+		for _, format := range []string{"table", "json", "plain"} {
+			t.Run(token+" "+format, func(t *testing.T) {
+				t.Setenv("HUBSPOT_ACCESS_TOKEN", token)
+				var stdout, stderr bytes.Buffer
+				cmd := newShowCmd(&root.Options{Output: format, NoColor: true, Stdout: &stdout, Stderr: &stderr})
+				cmd.SetArgs(nil)
+				require.NoError(t, cmd.Execute())
+				assert.Contains(t, stdout.String(), "<redacted>")
+				for _, part := range []string{"QJXK", "ZVWQ"} {
+					assert.NotContains(t, stdout.String()+stderr.String(), part)
+				}
+			})
+		}
 	}
+}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := maskToken(tt.token)
-			assert.Equal(t, tt.expected, result)
-		})
-	}
+func TestMaskTokenShowsNothingForNoToken(t *testing.T) {
+	assert.Empty(t, maskToken(""))
 }

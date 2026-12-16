@@ -77,6 +77,7 @@ func (v *View) Table(headers []string, rows [][]string) error {
 // JSON renders data as JSON
 func (v *View) JSON(data interface{}) error {
 	enc := json.NewEncoder(v.Out)
+	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
 	return enc.Encode(data)
 }

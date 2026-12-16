@@ -51,6 +51,9 @@ nfpms:
     formats:
       - deb
       - rpm
+      - archlinux
+    # Keep tar entry timestamps aligned with pacman integrity metadata.
+    mtime: "{{ .CommitDate }}"
     bindir: /usr/bin
     contents:
       - src: LICENSE
@@ -71,8 +74,8 @@ homebrew_casks:
     binaries: [hspt]
     hooks:
       post:
-        install: |
-          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "hspt"], base: :staged_path
+        install_steps: |
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/hspt"]
     caveats: |
       hubspot-cli has been installed.
 
